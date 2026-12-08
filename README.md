@@ -40,7 +40,7 @@ Pick the inverter and the card shows, in one tile, where your power is flowing r
 
 ## What you get
 
-- **One card instead of eight.** Solar, home, grid and battery right now, plus today's energy, in a full-width card three rows high.
+- **One card instead of eight.** Solar, home, grid and battery right now, plus today's energy, in a full-width card three rows high, or two rows on a small wall display.
 - **Always positive numbers.** The direction is in the label and the colour: *Importing* or *Exporting*, *Charging* or *Discharging*.
 - **Battery state of charge** as a ring around the battery tile.
 - **Self-sufficiency today**, calculated from the integration's daily energy sensors.
@@ -62,7 +62,7 @@ Pick the inverter and the card shows, in one tile, where your power is flowing r
 Below the tiles: today's solar generation, grid import and grid export, and today's self-sufficiency (the share of your consumption that did not come from the grid).
 Power below the idle threshold (10 W by default) counts as idle, so the labels do not flicker around zero.
 
-The card is fixed to the full width (12 columns) and 3 rows of a sections dashboard. On narrower screens the labels in the bottom row give way to icons:
+The card takes the full width (12 columns) of a sections dashboard and is 3 rows high. Where space is short, for example on a wall display, set it to 2 rows in the card's layout tab: the tiles then get smaller circles and numbers. On narrower screens the labels in the bottom row give way to icons:
 
 ![The card at phone width](docs/preview-phone.png)
 
@@ -112,7 +112,7 @@ The card is fixed to the full width (12 columns) and 3 rows of a sections dashbo
 2. Copy it to `config/www/alphaess-card.js` (the `www` folder next to `configuration.yaml`; create it if it does not exist).
 3. Go to **Settings** > **Dashboards**, select the three dots, then **Resources**.
    (No **Resources** entry? Turn on **Advanced mode** in your user profile first.)
-4. Select **Add resource**, enter `/local/alphaess-card.js?v=0.1.1`, choose **JavaScript module** and select **Create**.
+4. Select **Add resource**, enter `/local/alphaess-card.js?v=0.2.0`, choose **JavaScript module** and select **Create**.
    Raise the `?v=` number after each update so browsers load the new file.
 5. Reload the browser.
 <!-- ha-marketplace:exclude-end -->
@@ -185,7 +185,7 @@ Self-sufficiency needs all five daily energy sensors, including *Today's Battery
 
 ### The card still shows the old version after an update
 
-Reload the browser with the cache cleared. The browser console (F12) shows the loaded version as `alphaess-card 0.1.1`.
+Reload the browser with the cache cleared. The browser console (F12) shows the loaded version as `alphaess-card 0.2.0`.
 
 ## For developers
 

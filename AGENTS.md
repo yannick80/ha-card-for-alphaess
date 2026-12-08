@@ -48,7 +48,8 @@ README.md, CHANGELOG.md, LICENSE
   (what the inverters actually report, despite the integration's register
   description), `invert_battery` flips it.
 - No silent defaults: without a device the card shows a hint.
-- Fixed size in sections: 12 columns × 3 rows. Width classes `compact`
+- Size in sections: 12 columns × 3 rows, 2 rows allowed (class `short`
+  below 150 px height via the same ResizeObserver). Width classes `compact`
   (< 640 px) and `narrow` (< 440 px) via ResizeObserver.
 - Editor: load `ha-form` via `loadCardHelpers()` before use; write the device
   into the config as soon as it is known, independent of `ha-form`.

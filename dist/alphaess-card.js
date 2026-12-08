@@ -13,7 +13,7 @@
 (function () {
 "use strict";
 
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const DOMAIN = "alphaess_modbus";
 const CARD = "alphaess-card";
 
@@ -33,6 +33,8 @@ const LOOKUP = {
   battery_discharge_today: { key: "today_battery_discharged", suffix: "today_s_battery_discharged" },
 };
 const ROLES = Object.keys(LOOKUP);
+// Below this card height the tiles shrink (2 rows of a sections dashboard)
+const SHORT_HEIGHT = 150;
 const EMPTY = new Set(["", "unknown", "unavailable", "none", "null"]);
 
 const COLORS = {
@@ -271,6 +273,21 @@ const STYLE = `
   .narrow .chip ha-icon { margin-right: 3px; }
   .narrow .today { font-size: 12px; }
 
+  /* two rows high in a sections dashboard, e.g. on a wall display */
+  .short { padding: 8px; }
+  .short .tile { padding: 2px 4px; border-radius: 11px; }
+  .short .badge { width: 28px; height: 28px; margin-bottom: 3px; --mdc-icon-size: 16px; }
+  .short .ring {
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+  .short .soc { font-size: 8px; letter-spacing: -0.04em; }
+  .short .value { font-size: 17px; line-height: 20px; }
+  .short .unit { font-size: 11px; margin-left: 2px; }
+  .short .label { font-size: 11px; line-height: 13px; }
+  .short .today { height: 22px; margin-top: 6px; font-size: 12px; }
+  .short .chip ha-icon { --mdc-icon-size: 14px; }
+
   .warning { padding: 12px 16px; color: var(--error-color, #db4437); }
 `;
 
@@ -324,8 +341,12 @@ class AlphaESSCard extends HTMLElement {
   connectedCallback() {
     if (typeof ResizeObserver === "undefined" || this._observer) return;
     this._observer = new ResizeObserver((entries) => {
-      const width = entries[0] && entries[0].contentRect ? entries[0].contentRect.width : 0;
-      const size = !width || width >= 640 ? "" : width >= 440 ? "compact" : "compact narrow";
+      const rect = entries[0] && entries[0].contentRect;
+      const width = rect ? rect.width : 0;
+      const height = rect ? rect.height : 0;
+      let size = !width || width >= 640 ? "" : width >= 440 ? "compact" : "compact narrow";
+      // 2 rows of a sections grid are 120 px, 3 rows 184 px
+      if (height && height < SHORT_HEIGHT) size = size ? `${size} short` : "short";
       if (size === this._size) return;
       this._size = size;
       this._applySize();
@@ -338,6 +359,7 @@ class AlphaESSCard extends HTMLElement {
     if (!card || !card.classList) return;
     card.classList.toggle("compact", this._size.indexOf("compact") >= 0);
     card.classList.toggle("narrow", this._size.indexOf("narrow") >= 0);
+    card.classList.toggle("short", this._size.indexOf("short") >= 0);
   }
 
   disconnectedCallback() {
@@ -350,7 +372,7 @@ class AlphaESSCard extends HTMLElement {
   }
 
   getGridOptions() {
-    return { columns: 12, min_columns: 12, rows: 3, min_rows: 3, max_rows: 3 };
+    return { columns: 12, min_columns: 12, rows: 3, min_rows: 2, max_rows: 3 };
   }
 
   // Layout options of the pre-2024.11 sections grid (4 columns)

@@ -326,7 +326,7 @@ test("card is fixed to 12 columns x 3 rows", () => {
   const ctx = loadCard();
   const card = new (ctx.customElements.get("alphaess-card"))();
   assert.equal(typeof card.getCardSize(), "number");
-  assert.deepEqual({ ...card.getGridOptions() }, { columns: 12, min_columns: 12, rows: 3, min_rows: 3, max_rows: 3 });
+  assert.deepEqual({ ...card.getGridOptions() }, { columns: 12, min_columns: 12, rows: 3, min_rows: 2, max_rows: 3 });
   assert.deepEqual({ ...card.getLayoutOptions() }, { grid_columns: 4, grid_rows: 3 });
 });
 
@@ -348,4 +348,25 @@ test("editor works while ha-form is not defined and fills in the device", () => 
   const ev = editor.dispatched.find((e) => e.type === "config-changed");
   assert.ok(ev, "config-changed was not fired");
   assert.equal(ev.detail.config.device, "inv");
+});
+
+test("two rows high: the card shrinks its tiles, three rows stay as before", () => {
+  let observer;
+  const ctx = makeContext({
+    module: { exports: {} },
+    ResizeObserver: class { constructor(cb) { this.cb = cb; observer = this; } observe() {} disconnect() {} },
+  });
+  vm.runInContext(SOURCE, ctx, { filename: "alphaess-card.js" });
+  const r = render(ctx, { device: "inv" }, mkHass(SUNNY));
+  r.card.connectedCallback();
+  const card = r.card._els.card;
+  const size = (width, height) => {
+    observer.cb([{ contentRect: { width, height } }]);
+    return card.className.split(/\s+/).filter((c) => ["compact", "narrow", "short"].includes(c)).sort().join(" ");
+  };
+  assert.equal(size(373, 120), "compact narrow short");
+  assert.equal(size(373, 184), "compact narrow");
+  assert.equal(size(700, 120), "short");
+  assert.equal(size(700, 184), "");
+  assert.equal(size(500, 0), "compact", "no height (masonry, hidden) is not short");
 });
