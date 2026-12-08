@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## 0.2.0
+
 ### Added
 - The card can be set to 2 rows instead of 3 in a sections dashboard: below
   150 px height it shows smaller circles and numbers, for example on a wall display.
